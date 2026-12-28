@@ -281,14 +281,28 @@ def llm_summaries(cfg, flat):
               "免费好康若文字提到要绑卡或付费试用，摘要须明说。"
               "只回传 JSON 物件，键是编号字串，值是摘要，不要其他文字。\n\n"
               + "\n".join(lines))
-    body = json.dumps({
-        "model": model, "temperature": 0.2, "max_tokens": 4096,
-        "messages": [{"role": "user", "content": prompt}]}).encode()
     try:
-        raw = fetch(base.strip().rstrip("`，,、 ") .rstrip("/") + "/chat/completions", data=body, headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json"}, timeout=180)
-        text = json.loads(raw)["choices"][0]["message"]["content"].strip()
+        if "generativelanguage.googleapis.com" in base:
+            # Gemini 原生介面（新版 key 走 OpenAI 相容路徑會 404）
+            url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+                   + model + ":generateContent")
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
+            }).encode()
+            raw = fetch(url, data=body, headers={
+                "x-goog-api-key": key,
+                "Content-Type": "application/json"}, timeout=180)
+            text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
+        else:
+            body = json.dumps({
+                "model": model, "temperature": 0.2, "max_tokens": 4096,
+                "messages": [{"role": "user", "content": prompt}]}).encode()
+            raw = fetch(base.strip().rstrip("`，,、 ").rstrip("/") + "/chat/completions",
+                        data=body, headers={
+                            "Authorization": f"Bearer {key}",
+                            "Content-Type": "application/json"}, timeout=180)
+            text = json.loads(raw)["choices"][0]["message"]["content"].strip()
         data = json.loads(text[text.find("{"):text.rfind("}") + 1])
         return {int(k): str(v).strip() for k, v in data.items() if str(v).strip()}
     except Exception as e:
