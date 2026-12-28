@@ -1,78 +1,93 @@
-# 每日早报 · 开源模板
+# 每日早报 · 免费开源模板
 
-把你关心的来源揉成一份中文早报：自动抓取、去重、打分精选、AI 生成一句中文摘要，每天定时产出静态网页（可挂 GitHub Pages），可选 webhook / Telegram 推送。**不用买服务器，挂 GitHub Actions 就能跑；模型 key 用你自己的免费额度。**
+每天早上自动给你整理一份中文早报。
 
-默认五主题：**免费好康、AI、足球、币圈、时事热点**。来源全部可改，主题可增删。
+它会自动去各网站抓最新消息，挑出重要的，翻成中文一句话，做成一页网页给你看。默认五类：**免费好康、AI、足球、币圈、时事热点**，想看什么类、盯哪些网站，都可以自己改。
 
-## 快速开始（完整步骤，一次讲完）
+不用买服务器，全部免费。懂一点电脑的人，照下面步骤十分钟能架好。
 
-1. **Fork 这个仓库**到你的 GitHub 账号。
-2. **改配置**：把 `config.example.json` 复制成 `config.json`（仓库里已附一份相同的 `config.json` 可直接改）。在里面改：
-   - `sources`：你想盯的来源清单（类型见下表），`enabled: false` 是关闭。
-   - `categories`：主题分区，`max_items` 每区条数上限，`min_score` 入选门槛。
-   - `keywords`：每个主题的打分关键词（正则 + 分数），不改也能跑。
-   - `footer_links`：页脚链接，改成你自己的。
-3. **填模型 key（可选但推荐）**：到仓库 `Settings → Secrets and variables → Actions`：
-   - Secrets 新增 `LLM_API_KEY`：你的模型 API key（Groq / Gemini / DeepSeek / OpenAI 任一，免费额度即可）。
-   - Variables 可选新增 `LLM_BASE_URL`、`LLM_MODEL` 换供应商；不填默认用 Groq 免费版（`https://api.groq.com/openai/v1` + `openai/gpt-oss-20b`）。
-   - **不填 key 也能跑**，自动退回「标题 + 连结」模式，没有 AI 摘要。
-   - key 只放 Secrets，**永远不要写进 `config.json` 或任何档案**。
-4. **启用自动排程**：把仓库根目录的 `daily-briefing.yml.example` 移动到 `.github/workflows/daily-briefing.yml`（在 GitHub 网页上点该文件 → 编辑 → 改檔名路径即可；或本地 `mkdir -p .github/workflows && git mv daily-briefing.yml.example .github/workflows/daily-briefing.yml` 后推送）。
-5. **开 GitHub Pages**：`Settings → Pages → Build and deployment → Source` 选 `Deploy from a branch`，Branch 选 `gh-pages` / `(root)`。第一次要先让 workflow 跑完一次才会出现 `gh-pages` 分支。
-6. **手动跑第一次**：`Actions → Daily Briefing → Run workflow`。跑完后你的早报在 `https://<你的账号>.github.io/<仓库名>/`。
-7. 之后每天北京时间 07:30 自动更新（改时间：编辑 `.github/workflows/daily-briefing.yml` 里的 cron，注意 cron 用 UTC）。
+## 教学：一步一步来
 
-本地试跑：`python3 briefing.py --config config.json`（Python 3.11+，无第三方依赖）。产出在 `output/index.html` 和 `output/<日期>.md`。
+先准备一个 GitHub 账号（没有就到 github.com 免费注册），然后照顺序做：
 
-## 来源类型
+**第 1 步：把这个项目复制到你的账号**
+打开本页右上角的 **Fork** 按钮，点下去，再点绿色的 **Create fork**。这样你的账号下就多了一份一模一样的项目，后面都在你自己那份里操作。
 
-全部免登录可抓；单一来源失败只跳过并记录，不会整份早报挂掉。同一来源在同一分区最多占 2 条。
+**第 2 步：打开自动排程（让它每天自己跑）**
+在你复制好的项目里，点开 `daily-briefing.yml.example` 这个文件，点右上角铅笔图标（编辑），把最上面的文件名改成 `.github/workflows/daily-briefing.yml`，然后点绿色 **Commit changes** 保存。
+改完之后，项目上方会出现 **Actions** 这一页，代表自动排程开好了。
 
-| 类型 | 配置字段 | 说明 |
+**第 3 步：填一把免费钥匙（可选，不填也能跑）**
+这把钥匙是让 AI 帮你把英文标题翻成中文摘要用的，免费申请：
+1. 到 groq.com 注册，在网站里建一个 API key（一串字母数字）。
+2. 回到你的项目，点上方 **Settings**，左边菜单点 **Secrets and variables → Actions**。
+3. 点 **New repository secret**，名字填 `LLM_API_KEY`，下面贴上刚才那串 key，点 **Add secret**。
+
+不填这步也能跑，只是早报只有标题和链接、没有中文摘要。key 只填在这里，**不要写进任何文件里**。
+
+**第 4 步：手动跑第一次**
+点上方 **Actions**，左边点 **Daily Briefing**，右边点 **Run workflow**，再点绿色按钮确认。等一两分钟，出现绿色勾勾就是跑成功了。
+
+**第 5 步：打开你的早报网页**
+点 **Settings → Pages**，Source 选 **Deploy from a branch**，Branch 选 **gh-pages**，点 **Save**。
+之后你的早报网址就是 `https://你的账号.github.io/daily-radar/`，每天北京时间早上 7:30 自动更新。
+
+## 想改成你自己的
+
+点开 `config.json`，点铅笔图标编辑，改完点 **Commit changes**：
+- 想盯别的网站：改 `sources` 里的清单，`enabled: false` 表示这一条关掉。
+- 想换主题：改 `categories`，每区最多几条、门槛多高都在这里。
+- 页脚链接：改 `footer_links` 成你自己的。
+
+不改也能直接跑，默认就是上面五类。
+
+## 它能抓哪些地方
+
+全部不用登录就能抓，某个网站抓不到只会跳过那一条，不会整份早报挂掉。
+
+| 来源 | 说明 |
+|---|---|
+| RSS | 任何网站的订阅源，填网址就行 |
+| Hacker News | 国外科技圈热帖，可按关键词或看首页热门 |
+| GitHub | 近几天新建的高星开源项目 |
+| Telegram | 公开频道，填频道名 |
+| Bluesky | 公开账号，免登录 |
+| Reddit | 默认关着：2026-12-29 实测被挡，你那边能抓再打开 |
+
+**X（推特）不在里面**：X 没有免费公开的抓法，要付费服务或登录状态，这个模板不假装免费，所以没做。
+
+## 推送到手机（可选）
+
+在 `config.json` 的 `push` 段打开开关：
+- **飞书 / 企业微信**：把群机器人的 webhook 网址填进 `webhook_url`，每天早报会直接发到群里。
+- **Telegram**：`telegram` 改成 `true`，在 Secrets 里加 `TELEGRAM_BOT_TOKEN`，频道 id 填 `telegram_chat_id`。
+
+## 换别的 AI 也可以
+
+默认用 Groq 免费额度。想换 Gemini、DeepSeek 或 OpenAI，在 **Settings → Secrets and variables → Actions → Variables** 里加两项：`LLM_BASE_URL` 和 `LLM_MODEL`，填法如下：
+
+| 供应商 | LLM_BASE_URL | LLM_MODEL 例子 |
 |---|---|---|
-| `rss` | `url`，可选 `url_contains` 过滤 | 任何 RSS/Atom |
-| `hackernews` | `queries` 关键词，或 `front_page: true` 首页热门 | Algolia 公开 API |
-| `github` | `query`、`min_stars`、`days` | 近 N 天新建高星仓库 |
-| `reddit` | `subreddits` | 公开 JSON；注意：2026-12-29 实测 reddit.com 回 403，默认关闭，你的环境能抓再开 |
-| `telegram` | `channels` 公开频道名 | 抓 `t.me/s/<频道>` 网页版 |
-| `bluesky` | `actors` 账号 handle | 公开 API，免登录 |
-
-**X（Twitter）不在默认来源里**：X 没有免登录的公开抓取方式，需要 Apify 等付费服务或登入状态，本模板不假装免费，所以没做。Google News / GDELT 实测会回 503/429，配置里有范例但默认关闭。
-
-时事热点区默认来源：BBC News RSS、Hacker News 热门、Bluesky。只做新闻摘要与连结，标题照原文、摘要中性，不加立场评论。
-
-## 推送（可选）
-
-在 `config.json` 的 `push` 段开关：
-
-- **通用 webhook**：`webhook_url` 填飞书 / 企业微信 / 自建服务的 webhook，送出 JSON `{"text": 早报Markdown, "date": 日期}`。
-- **Telegram**：`telegram: true`，Secrets 填 `TELEGRAM_BOT_TOKEN`，`telegram_chat_id` 填频道/群组 id（或 Variables `TELEGRAM_CHAT_ID`）。
-
-## 模型供应商（OpenAI 相容介面）
-
-| 供应商 | `LLM_BASE_URL` | `LLM_MODEL` 范例 |
-|---|---|---|
-| Groq（默认，免费额度） | `https://api.groq.com/openai/v1` | `openai/gpt-oss-20b` |
+| Groq（默认，免费） | `https://api.groq.com/openai/v1` | `openai/gpt-oss-20b` |
 | Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
 | DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
 
-摘要提示词要求模型只能根据标题与简介写一句、不得加入未提供的事实；免费好康若提到绑卡/付费试用须明说。模型失败自动退回标题模式，不编造。
+AI 只根据标题和简介写一句话，不会自己编内容；AI 挂了就自动退回只有标题的模式。
 
-## 档案结构
+## 文件说明
 
 ```
-briefing.py                     主程式（抓取/打分/摘要/产出/推送）
-config.example.json             范例配置（五主题）
-config.json                     你的配置（从范例复制改）
-daily-briefing.yml.example  自动排程範例（啟用方法見步驟 4）
-output/                         产出的早报（index.html + 每日 Markdown）
+briefing.py                  主程序（抓消息、挑重点、翻中文、做网页、推送）
+config.json                  你的设置（改这个）
+config.example.json          设置范例
+daily-briefing.yml.example   自动排程范例（启用方法见教学第 2 步）
+output/                      每天产出的早报
 ```
 
 ## 说明
 
-- 足球与币圈区只整理新闻，不构成推荐或交易建议。
-- 破解/绕付费类专案默认被 `exclude_pattern` 剔除，可自行调整。
-- 范例页脚链接是作者的足球数据站 [Football Data Picks](https://footballdatapicks.com) 与免费 Telegram 频道 [@footballdatapicks](https://t.me/footballdatapicks)，fork 后改成你自己的即可。
+- 足球和币圈区只整理新闻，不构成推荐或交易建议。
+- 页脚默认是作者的足球数据站 [Football Data Picks](https://footballdatapicks.com) 和免费 Telegram 频道 [@footballdatapicks](https://t.me/footballdatapicks)，复制后改成你自己的即可。
 
-MIT License，随便用、随便改。
+MIT 授权，随便用、随便改。
