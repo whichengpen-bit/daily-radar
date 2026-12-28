@@ -267,11 +267,10 @@ def llm_summaries(cfg, flat):
     key = os.environ.get("LLM_API_KEY", "")
     if not key:
         return {}
-    base = os.environ.get("LLM_BASE_URL",
-                          cfg.get("llm", {}).get("base_url",
-                                                 "https://api.groq.com/openai/v1"))
-    model = os.environ.get("LLM_MODEL",
-                           cfg.get("llm", {}).get("model", "openai/gpt-oss-20b"))
+    base = (os.environ.get("LLM_BASE_URL") or "").strip() or cfg.get("llm", {}).get(
+        "base_url", "https://api.groq.com/openai/v1")
+    model = (os.environ.get("LLM_MODEL") or "").strip() or cfg.get("llm", {}).get(
+        "model", "openai/gpt-oss-20b")
     lines = [f"{n}. [{it['category']}] {it['title']}"
              + (f" — {it['summary']}" if it.get("summary") else "")
              for n, it in enumerate(flat)]
@@ -291,7 +290,7 @@ def llm_summaries(cfg, flat):
         data = json.loads(text[text.find("{"):text.rfind("}") + 1])
         return {int(k): str(v).strip() for k, v in data.items() if str(v).strip()}
     except Exception as e:
-        print(f"模型摘要失败，退回标题模式: {type(e).__name__}", file=sys.stderr)
+        print(f"模型摘要失败，退回标题模式: {type(e).__name__}: {e}", file=sys.stderr)
         return {}
 
 
