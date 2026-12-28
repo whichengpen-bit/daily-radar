@@ -267,6 +267,198 @@
       "url": "https://news.google.com/rss",
       "enabled": false,
       "_comment": "2026-12-28 实测回 503、GDELT 回 429，可能被挡，预设关闭。"
+    },
+    {
+      "category": "free",
+      "name": "Slickdeals",
+      "type": "rss",
+      "url": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"
+    },
+    {
+      "category": "free",
+      "name": "AlternativeTo",
+      "type": "rss",
+      "url": "https://alternativeto.net/news/feed/"
+    },
+    {
+      "category": "free",
+      "name": "免费资源网络社群",
+      "type": "rss",
+      "url": "https://free.com.tw/feed"
+    },
+    {
+      "category": "free",
+      "name": "少数派",
+      "type": "rss",
+      "url": "https://sspai.com/feed"
+    },
+    {
+      "category": "ai",
+      "name": "虎嗅",
+      "type": "rss",
+      "url": "https://www.huxiu.com/rss/0.xml"
+    },
+    {
+      "category": "ai",
+      "name": "IT之家",
+      "type": "rss",
+      "url": "https://www.ithome.com/rss/"
+    },
+    {
+      "category": "ai",
+      "name": "爱范儿",
+      "type": "rss",
+      "url": "https://www.ifanr.com/feed"
+    },
+    {
+      "category": "ai",
+      "name": "量子位",
+      "type": "rss",
+      "url": "https://www.qbitai.com/feed"
+    },
+    {
+      "category": "ai",
+      "name": "InfoQ中文",
+      "type": "rss",
+      "url": "https://www.infoq.cn/feed"
+    },
+    {
+      "category": "ai",
+      "name": "V2EX",
+      "type": "rss",
+      "url": "https://www.v2ex.com/feed/tab/tech.xml"
+    },
+    {
+      "category": "ai",
+      "name": "Solidot",
+      "type": "rss",
+      "url": "https://www.solidot.org/index.rss"
+    },
+    {
+      "category": "ai",
+      "name": "阮一峰",
+      "type": "rss",
+      "url": "https://www.ruanyifeng.com/blog/atom.xml"
+    },
+    {
+      "category": "ai",
+      "name": "The Verge",
+      "type": "rss",
+      "url": "https://www.theverge.com/rss/index.xml"
+    },
+    {
+      "category": "ai",
+      "name": "Ars Technica",
+      "type": "rss",
+      "url": "https://feeds.arstechnica.com/arstechnica/index"
+    },
+    {
+      "category": "ai",
+      "name": "Wired",
+      "type": "rss",
+      "url": "https://www.wired.com/feed/rss"
+    },
+    {
+      "category": "ai",
+      "name": "MIT Tech Review",
+      "type": "rss",
+      "url": "https://www.technologyreview.com/feed/"
+    },
+    {
+      "category": "ai",
+      "name": "ITmedia",
+      "type": "rss",
+      "url": "https://rss.itmedia.co.jp/rss/2.0/itmedia_all.xml"
+    },
+    {
+      "category": "ai",
+      "name": "Gigazine",
+      "type": "rss",
+      "url": "https://gigazine.net/news/rss_2.0/"
+    },
+    {
+      "category": "ai",
+      "name": "Publickey",
+      "type": "rss",
+      "url": "https://www.publickey1.jp/atom.xml"
+    },
+    {
+      "category": "football",
+      "name": "ESPN足球",
+      "type": "rss",
+      "url": "https://www.espn.com/espn/rss/soccer/news"
+    },
+    {
+      "category": "football",
+      "name": "Guardian足球",
+      "type": "rss",
+      "url": "https://www.theguardian.com/football/rss"
+    },
+    {
+      "category": "football",
+      "name": "Football365",
+      "type": "rss",
+      "url": "https://www.football365.com/feed"
+    },
+    {
+      "category": "football",
+      "name": "90min",
+      "type": "rss",
+      "url": "https://www.90min.com/posts.rss"
+    },
+    {
+      "category": "crypto",
+      "name": "Decrypt",
+      "type": "rss",
+      "url": "https://decrypt.co/feed"
+    },
+    {
+      "category": "crypto",
+      "name": "The Block",
+      "type": "rss",
+      "url": "https://www.theblock.co/rss.xml"
+    },
+    {
+      "category": "crypto",
+      "name": "Blockworks",
+      "type": "rss",
+      "url": "https://blockworks.co/feed"
+    },
+    {
+      "category": "crypto",
+      "name": "Cointelegraph中文",
+      "type": "rss",
+      "url": "https://cn.cointelegraph.com/rss"
+    },
+    {
+      "category": "hot",
+      "name": "Al Jazeera",
+      "type": "rss",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml"
+    },
+    {
+      "category": "hot",
+      "name": "DW中文",
+      "type": "rss",
+      "url": "https://rss.dw.com/xml/rss-chi-all"
+    },
+    {
+      "category": "hot",
+      "name": "BBC中文",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml"
+    },
+    {
+      "category": "hot",
+      "name": "纽约时报中文",
+      "type": "rss",
+      "url": "https://cn.nytimes.com/rss/"
+    },
+    {
+      "category": "hot",
+      "name": "端传媒",
+      "type": "rss",
+      "url": "https://theinitium.com/feed"
     }
   ],
   "timezone_label": "北京时间",
