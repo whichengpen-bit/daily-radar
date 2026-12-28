@@ -284,8 +284,9 @@ def llm_summaries(cfg, flat):
     try:
         if "generativelanguage.googleapis.com" in base:
             # Gemini 原生介面（新版 key 走 OpenAI 相容路徑會 404）
-            candidates = ["gemini-2.5-flash", "gemini-flash-latest", model,
-                          "gemini-2.0-flash", "gemini-1.5-flash"]
+            candidates = ["gemini-2.5-flash-lite", "gemini-3-flash-preview",
+                          "gemini-flash-lite-latest", "gemini-2.5-flash",
+                          "gemini-flash-latest", "gemma-4-31b-it"]
             last_err = None
             text = None
             for m in dict.fromkeys(candidates):
