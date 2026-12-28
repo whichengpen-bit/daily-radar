@@ -315,6 +315,10 @@ def llm_summaries(cfg, flat):
                             "Content-Type": "application/json"}, timeout=180)
             text = json.loads(raw)["choices"][0]["message"]["content"].strip()
         data = json.loads(text[text.find("{"):text.rfind("}") + 1])
+        try:
+            os.remove("output/model-status.txt")
+        except OSError:
+            pass
         return {int(k): str(v).strip() for k, v in data.items() if str(v).strip()}
     except Exception as e:
         msg = f"模型摘要失败，退回标题模式: {type(e).__name__}: {e} (base={base} model={model} key_len={len(key)})"

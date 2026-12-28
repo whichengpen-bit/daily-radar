@@ -19,7 +19,7 @@
 
 **第 3 步：填一把免费钥匙（可选，不填也能跑）**
 这把钥匙是让 AI 帮你把英文标题翻成中文摘要用的，免费申请：
-1. 到 groq.com 注册，在网站里建一个 API key（一串字母数字）。
+1. 到 aistudio.google.com/apikey 用 Google 账号登录，点 Create API key（一串字母数字）。
 2. 回到你的项目，点上方 **Settings**，左边菜单点 **Secrets and variables → Actions**。
 3. 点 **New repository secret**，名字填 `LLM_API_KEY`，下面贴上刚才那串 key，点 **Add secret**。
 
@@ -64,7 +64,7 @@
 
 ## 换别的 AI 也可以
 
-默认用 Groq 免费额度。想换 Gemini、DeepSeek 或 OpenAI，在 **Settings → Secrets and variables → Actions → Variables** 里加两项：`LLM_BASE_URL` 和 `LLM_MODEL`，填法如下：
+默认用 Gemini 免费额度。想换 Groq、DeepSeek 或 OpenAI，在 **Settings → Secrets and variables → Actions → Variables** 里加两项：`LLM_BASE_URL` 和 `LLM_MODEL`，填法如下：
 
 | 供应商 | LLM_BASE_URL | LLM_MODEL 例子 |
 |---|---|---|
