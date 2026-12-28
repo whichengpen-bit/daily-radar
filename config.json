@@ -1,0 +1,275 @@
+{
+  "categories": [
+    {
+      "id": "free",
+      "max_items": 5,
+      "min_score": 20,
+      "name": "免费好康",
+      "note": "免费工具、额度与开源资源"
+    },
+    {
+      "id": "ai",
+      "max_items": 5,
+      "min_score": 25,
+      "name": "AI",
+      "note": "模型、产品与开源专案"
+    },
+    {
+      "id": "football",
+      "max_items": 5,
+      "min_score": 0,
+      "name": "足球",
+      "note": "只放新闻，不给推荐"
+    },
+    {
+      "id": "crypto",
+      "max_items": 5,
+      "min_score": 10,
+      "name": "币圈",
+      "note": "只放新闻，不给交易建议"
+    },
+    {
+      "id": "hot",
+      "name": "时事热点",
+      "note": "只做新闻摘要与连结，标题照原文",
+      "max_items": 5,
+      "min_score": 0
+    }
+  ],
+  "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak",
+  "footer_links": [
+    {
+      "name": "Football Data Picks 足球数据",
+      "url": "https://footballdatapicks.com"
+    },
+    {
+      "name": "免费 Telegram 频道",
+      "url": "https://t.me/footballdatapicks"
+    }
+  ],
+  "keywords": {
+    "ai": [
+      [
+        "introducing|launch|release|now available|open[- ]source",
+        30
+      ],
+      [
+        "\\bmodel\\b|\\bapi\\b|agent|llm|gpt|claude|gemini|llama",
+        15
+      ],
+      [
+        "free|pricing|credits?",
+        20
+      ]
+    ],
+    "crypto": [
+      [
+        "hack|exploit|stolen|depeg|airdrop",
+        45
+      ],
+      [
+        "\\betf\\b|\\bsec\\b|listing|stablecoin|regulation|approved",
+        30
+      ],
+      [
+        "bitcoin|ethereum|solana|binance|coinbase",
+        10
+      ]
+    ],
+    "football": [
+      [
+        "ruled out of|injury|hamstring|acl|sacked|postponed|misses? (the )?(match|game|clash)",
+        55
+      ],
+      [
+        "confirmed|signs|signing|transfer|loan deal",
+        30
+      ],
+      [
+        "line-?up|team news|press conference",
+        15
+      ]
+    ],
+    "free": [
+      [
+        "free (credits?|tier|plan|api|trial|access)",
+        45
+      ],
+      [
+        "giveaway|免费|白嫖|薅羊毛|限免|no credit card",
+        45
+      ],
+      [
+        "\\bfree\\b",
+        20
+      ],
+      [
+        "open[- ]source",
+        15
+      ],
+      [
+        "launch|release",
+        10
+      ]
+    ],
+    "hot": []
+  },
+  "llm": {
+    "_comment": "OpenAI 相容介面：Groq / Gemini / DeepSeek / OpenAI 都可。key 只放环境变量 LLM_API_KEY，不要写进这个档案。换供应商改 base_url 与 model，或用环境变量 LLM_BASE_URL / LLM_MODEL 覆盖。没填 key 就自动退回标题+连结模式。",
+    "base_url": "https://api.groq.com/openai/v1",
+    "model": "openai/gpt-oss-20b"
+  },
+  "max_age_hours": 36,
+  "output_dir": "output",
+  "push": {
+    "_comment": "webhook_url 填飞书/企微/自建服务的 webhook 即可，送出 JSON {text, date}。Telegram 推送需环境变量 TELEGRAM_BOT_TOKEN，chat id 填这里或环境变量 TELEGRAM_CHAT_ID。",
+    "telegram": false,
+    "telegram_chat_id": "",
+    "webhook_url": ""
+  },
+  "sources": [
+    {
+      "category": "free",
+      "name": "Product Hunt",
+      "type": "rss",
+      "url": "https://www.producthunt.com/feed"
+    },
+    {
+      "category": "free",
+      "name": "Hacker News",
+      "queries": [
+        "free tier",
+        "free credits",
+        "open source AI model",
+        "free API"
+      ],
+      "type": "hackernews"
+    },
+    {
+      "category": "ai",
+      "name": "Cloudflare Blog",
+      "type": "rss",
+      "url": "https://blog.cloudflare.com/rss/"
+    },
+    {
+      "category": "ai",
+      "name": "Vercel",
+      "type": "rss",
+      "url": "https://vercel.com/atom"
+    },
+    {
+      "category": "ai",
+      "name": "OpenAI",
+      "type": "rss",
+      "url": "https://openai.com/news/rss.xml"
+    },
+    {
+      "category": "ai",
+      "name": "Google AI",
+      "type": "rss",
+      "url": "https://blog.google/technology/ai/rss/"
+    },
+    {
+      "category": "ai",
+      "name": "Hugging Face",
+      "type": "rss",
+      "url": "https://huggingface.co/blog/feed.xml"
+    },
+    {
+      "category": "ai",
+      "days": 2,
+      "min_stars": 50,
+      "name": "GitHub",
+      "query": "(ai OR llm OR agent)",
+      "type": "github"
+    },
+    {
+      "category": "football",
+      "name": "BBC Football",
+      "type": "rss",
+      "url": "https://feeds.bbci.co.uk/sport/football/rss.xml"
+    },
+    {
+      "category": "football",
+      "name": "Sky Sports",
+      "type": "rss",
+      "url": "https://www.skysports.com/rss/12040",
+      "url_contains": "/football/"
+    },
+    {
+      "category": "crypto",
+      "name": "Cointelegraph",
+      "type": "rss",
+      "url": "https://cointelegraph.com/rss"
+    },
+    {
+      "category": "ai",
+      "enabled": false,
+      "name": "Reddit",
+      "subreddits": [
+        "LocalLLaMA"
+      ],
+      "type": "reddit"
+    },
+    {
+      "category": "crypto",
+      "channels": [
+        "example_channel"
+      ],
+      "enabled": false,
+      "name": "Telegram",
+      "type": "telegram"
+    },
+    {
+      "actors": [
+        "bsky.app"
+      ],
+      "category": "ai",
+      "enabled": false,
+      "name": "Bluesky",
+      "type": "bluesky"
+    },
+    {
+      "type": "rss",
+      "name": "BBC News",
+      "category": "hot",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml"
+    },
+    {
+      "type": "hackernews",
+      "name": "Hacker News 热门",
+      "category": "hot",
+      "front_page": true
+    },
+    {
+      "type": "bluesky",
+      "name": "Bluesky",
+      "category": "hot",
+      "actors": [
+        "bsky.app"
+      ]
+    },
+    {
+      "type": "reddit",
+      "name": "Reddit 热门",
+      "category": "hot",
+      "subreddits": [
+        "worldnews",
+        "news"
+      ],
+      "enabled": false,
+      "_comment": "2026-12-29 实测 reddit.com 回 403 Blocked，预设关闭；你的环境能抓再打开。"
+    },
+    {
+      "type": "rss",
+      "name": "Google News",
+      "category": "hot",
+      "url": "https://news.google.com/rss",
+      "enabled": false,
+      "_comment": "2026-12-28 实测回 503、GDELT 回 429，可能被挡，预设关闭。"
+    }
+  ],
+  "timezone_label": "北京时间",
+  "timezone_offset": 8,
+  "title": "每日早报"
+}
