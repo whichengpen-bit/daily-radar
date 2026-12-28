@@ -17,9 +17,10 @@
    - Variables 可选新增 `LLM_BASE_URL`、`LLM_MODEL` 换供应商；不填默认用 Groq 免费版（`https://api.groq.com/openai/v1` + `openai/gpt-oss-20b`）。
    - **不填 key 也能跑**，自动退回「标题 + 连结」模式，没有 AI 摘要。
    - key 只放 Secrets，**永远不要写进 `config.json` 或任何档案**。
-4. **开 GitHub Pages**：`Settings → Pages → Build and deployment → Source` 选 `Deploy from a branch`，Branch 选 `gh-pages` / `(root)`。第一次要先让 workflow 跑完一次才会出现 `gh-pages` 分支。
-5. **手动跑第一次**：`Actions → Daily Briefing → Run workflow`。跑完后你的早报在 `https://<你的账号>.github.io/<仓库名>/`。
-6. 之后每天北京时间 07:30 自动更新（改时间：编辑 `.github/workflows/daily-briefing.yml` 里的 cron，注意 cron 用 UTC）。
+4. **启用自动排程**：把仓库根目录的 `daily-briefing.yml.example` 移动到 `.github/workflows/daily-briefing.yml`（在 GitHub 网页上点该文件 → 编辑 → 改檔名路径即可；或本地 `mkdir -p .github/workflows && git mv daily-briefing.yml.example .github/workflows/daily-briefing.yml` 后推送）。
+5. **开 GitHub Pages**：`Settings → Pages → Build and deployment → Source` 选 `Deploy from a branch`，Branch 选 `gh-pages` / `(root)`。第一次要先让 workflow 跑完一次才会出现 `gh-pages` 分支。
+6. **手动跑第一次**：`Actions → Daily Briefing → Run workflow`。跑完后你的早报在 `https://<你的账号>.github.io/<仓库名>/`。
+7. 之后每天北京时间 07:30 自动更新（改时间：编辑 `.github/workflows/daily-briefing.yml` 里的 cron，注意 cron 用 UTC）。
 
 本地试跑：`python3 briefing.py --config config.json`（Python 3.11+，无第三方依赖）。产出在 `output/index.html` 和 `output/<日期>.md`。
 
@@ -64,7 +65,7 @@
 briefing.py                     主程式（抓取/打分/摘要/产出/推送）
 config.example.json             范例配置（五主题）
 config.json                     你的配置（从范例复制改）
-.github/workflows/daily-briefing.yml  每日定时 + 手动触发 + Pages 部署
+daily-briefing.yml.example  自动排程範例（啟用方法見步驟 4）
 output/                         产出的早报（index.html + 每日 Markdown）
 ```
 
