@@ -267,8 +267,9 @@ def llm_summaries(cfg, flat):
     key = os.environ.get("LLM_API_KEY", "")
     if not key:
         return {}
-    base = (os.environ.get("LLM_BASE_URL") or "").strip() or cfg.get("llm", {}).get(
-        "base_url", "https://api.groq.com/openai/v1")
+    base = (os.environ.get("LLM_BASE_URL") or "").strip()
+    if not base.startswith("https://") or not base.isascii():
+        base = cfg.get("llm", {}).get("base_url", "https://api.groq.com/openai/v1")
     model = (os.environ.get("LLM_MODEL") or "").strip() or cfg.get("llm", {}).get(
         "model", "openai/gpt-oss-20b")
     lines = [f"{n}. [{it['category']}] {it['title']}"
