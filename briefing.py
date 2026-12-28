@@ -270,8 +270,9 @@ def llm_summaries(cfg, flat):
     base = (os.environ.get("LLM_BASE_URL") or "").strip()
     if not base.startswith("https://") or not base.isascii():
         base = cfg.get("llm", {}).get("base_url", "https://api.groq.com/openai/v1")
-    model = (os.environ.get("LLM_MODEL") or "").strip() or cfg.get("llm", {}).get(
-        "model", "openai/gpt-oss-20b")
+    model = (os.environ.get("LLM_MODEL") or "").strip()
+    if not model or model == "gemini-2.5-flash":
+        model = cfg.get("llm", {}).get("model", "gemini-2.0-flash")
     lines = [f"{n}. [{it['category']}] {it['title']}"
              + (f" — {it['summary']}" if it.get("summary") else "")
              for n, it in enumerate(flat)]
