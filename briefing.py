@@ -304,7 +304,13 @@ def llm_summaries(cfg, flat):
                 except Exception as e:
                     last_err = Exception(f"{m}: {e}")
             if text is None:
-                raise last_err
+                try:
+                    raw = fetch("https://generativelanguage.googleapis.com/v1beta/models",
+                                headers={"x-goog-api-key": key}, timeout=60)
+                    names = [m.get("name", "") for m in json.loads(raw).get("models", [])]
+                    raise Exception(f"{last_err} | 可用模型: {names[:15]}")
+                except Exception as e2:
+                    raise Exception(f"{last_err} | 列模型也失敗: {e2}")
         else:
             body = json.dumps({
                 "model": model, "temperature": 0.2, "max_tokens": 4096,
