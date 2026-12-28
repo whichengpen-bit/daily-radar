@@ -119,7 +119,7 @@
     "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
     "model": "gemini-2.0-flash"
   },
-  "max_age_hours": 36,
+  "max_age_hours": 8,
   "output_dir": "output",
   "push": {
     "_comment": "webhook_url 填飞书/企微/自建服务的 webhook 即可，送出 JSON {text, date}。Telegram 推送需环境变量 TELEGRAM_BOT_TOKEN，chat id 填这里或环境变量 TELEGRAM_CHAT_ID。",
