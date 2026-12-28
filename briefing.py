@@ -284,7 +284,7 @@ def llm_summaries(cfg, flat):
     try:
         if "generativelanguage.googleapis.com" in base:
             # Gemini 原生介面（新版 key 走 OpenAI 相容路徑會 404）
-            candidates = [model, "gemini-2.5-flash", "gemini-flash-latest",
+            candidates = ["gemini-2.5-flash", "gemini-flash-latest", model,
                           "gemini-2.0-flash", "gemini-1.5-flash"]
             last_err = None
             text = None
@@ -302,7 +302,7 @@ def llm_summaries(cfg, flat):
                     text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
                     break
                 except Exception as e:
-                    last_err = e
+                    last_err = Exception(f"{m}: {e}")
             if text is None:
                 raise last_err
         else:
