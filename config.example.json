@@ -2,28 +2,28 @@
   "categories": [
     {
       "id": "free",
-      "max_items": 5,
+      "max_items": 10,
       "min_score": 20,
       "name": "免费好康",
       "note": "免费工具、额度与开源资源"
     },
     {
       "id": "ai",
-      "max_items": 5,
+      "max_items": 10,
       "min_score": 25,
       "name": "AI",
       "note": "模型、产品与开源专案"
     },
     {
       "id": "football",
-      "max_items": 5,
+      "max_items": 10,
       "min_score": 0,
       "name": "足球",
       "note": "只放新闻，不给推荐"
     },
     {
       "id": "crypto",
-      "max_items": 5,
+      "max_items": 10,
       "min_score": 10,
       "name": "币圈",
       "note": "只放新闻，不给交易建议"
@@ -32,7 +32,7 @@
       "id": "hot",
       "name": "时事热点",
       "note": "只做新闻摘要与连结，标题照原文",
-      "max_items": 5,
+      "max_items": 10,
       "min_score": 0
     }
   ],
