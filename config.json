@@ -116,8 +116,8 @@
   },
   "llm": {
     "_comment": "OpenAI 相容介面：Groq / Gemini / DeepSeek / OpenAI 都可。key 只放环境变量 LLM_API_KEY，不要写进这个档案。换供应商改 base_url 与 model，或用环境变量 LLM_BASE_URL / LLM_MODEL 覆盖。没填 key 就自动退回标题+连结模式。",
-    "base_url": "https://api.groq.com/openai/v1",
-    "model": "openai/gpt-oss-20b"
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "model": "gemini-2.5-flash"
   },
   "max_age_hours": 36,
   "output_dir": "output",

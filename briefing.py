@@ -283,7 +283,7 @@ def llm_summaries(cfg, flat):
         "model": model, "temperature": 0.2, "max_tokens": 4096,
         "messages": [{"role": "user", "content": prompt}]}).encode()
     try:
-        raw = fetch(base.rstrip("/") + "/chat/completions", data=body, headers={
+        raw = fetch(base.strip().rstrip("`，,、 ") .rstrip("/") + "/chat/completions", data=body, headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json"}, timeout=180)
         text = json.loads(raw)["choices"][0]["message"]["content"].strip()
