@@ -34,6 +34,13 @@
       "note": "只做新闻摘要与连结，标题照原文",
       "max_items": 10,
       "min_score": 0
+    },
+    {
+      "id": "trending",
+      "name": "全球热门",
+      "note": "全世界正在搜什么、看什么、押什么",
+      "max_items": 10,
+      "min_score": 0
     }
   ],
   "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak",
@@ -453,6 +460,28 @@
       "name": "端传媒",
       "type": "rss",
       "url": "https://theinitium.com/feed"
+    },
+    {
+      "category": "trending",
+      "name": "Google 热搜（美国）",
+      "type": "rss",
+      "url": "https://trends.google.com/trending/rss?geo=US"
+    },
+    {
+      "category": "trending",
+      "name": "Google 热搜（日本）",
+      "type": "rss",
+      "url": "https://trends.google.com/trending/rss?geo=JP"
+    },
+    {
+      "category": "trending",
+      "name": "Wikipedia 热门",
+      "type": "wikipedia"
+    },
+    {
+      "category": "trending",
+      "name": "Polymarket",
+      "type": "polymarket"
     }
   ],
   "timezone_label": "北京时间",

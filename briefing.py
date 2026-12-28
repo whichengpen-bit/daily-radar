@@ -186,9 +186,50 @@ def from_bluesky(src):
     return items
 
 
+def from_wikipedia(src):
+    u = ("https://en.wikipedia.org/w/api.php?action=query&list=mostviewed"
+         "&pvipmetric=pageviews&format=json")
+    items = []
+    for i, p in enumerate(json.loads(fetch(u)).get("query", {}).get("mostviewed", [])):
+        title = p.get("title", "")
+        if not title or title.startswith(("Main Page", "Special:")):
+            continue
+        items.append({
+            "title": f"Wikipedia 热门 #{i + 1}: {title}",
+            "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
+            "published": NOW, "summary": f"全世界正在看的维基条目第 {i + 1} 名",
+            "source": src.get("name", "Wikipedia"), "category": src["category"],
+            "extra": max(0, 30 - i * 3)})
+    return items[:10]
+
+
+def from_polymarket(src):
+    u = ("https://gamma-api.polymarket.com/markets?limit=10&active=true"
+         "&closed=false&order=volume24hr&ascending=false")
+    items = []
+    for m in json.loads(fetch(u)):
+        q = m.get("question", "")
+        if not q:
+            continue
+        try:
+            prices = json.loads(m.get("outcomePrices") or "[]")
+            pct = f"{float(prices[0]) * 100:.0f}%" if prices else "?"
+        except Exception:
+            pct = "?"
+        items.append({
+            "title": f"Polymarket: {q}（Yes {pct}）",
+            "url": "https://polymarket.com/event/" + (m.get("slug") or ""),
+            "published": NOW,
+            "summary": f"预测市场对这件事的当前机率 Yes {pct}，24 小时交易量排序靠前",
+            "source": src.get("name", "Polymarket"), "category": src["category"],
+            "extra": 20})
+    return items
+
+
 FETCHERS = {"rss": from_rss, "hackernews": from_hackernews,
             "github": from_github, "reddit": from_reddit,
-            "telegram": from_telegram, "bluesky": from_bluesky}
+            "telegram": from_telegram, "bluesky": from_bluesky,
+            "wikipedia": from_wikipedia, "polymarket": from_polymarket}
 
 # ---------- 打分精选 ----------
 
