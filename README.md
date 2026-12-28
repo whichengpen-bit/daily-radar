@@ -30,7 +30,7 @@
 
 **第 5 步：打开你的早报网页**
 点 **Settings → Pages**，Source 选 **Deploy from a branch**，Branch 选 **gh-pages**，点 **Save**。
-之后你的早报网址就是 `https://你的账号.github.io/daily-radar/`，每天北京时间早上 7:30 自动更新。
+之后你的早报网址就是 `https://你的账号.github.io/daily-radar/`，每天北京时间中午 12:00 自动更新。
 
 ## 想改成你自己的
 
