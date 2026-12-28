@@ -291,7 +291,11 @@ def llm_summaries(cfg, flat):
         data = json.loads(text[text.find("{"):text.rfind("}") + 1])
         return {int(k): str(v).strip() for k, v in data.items() if str(v).strip()}
     except Exception as e:
-        print(f"模型摘要失败，退回标题模式: {type(e).__name__}: {e}", file=sys.stderr)
+        msg = f"模型摘要失败，退回标题模式: {type(e).__name__}: {e} (base={base} model={model} key_len={len(key)})"
+        print(msg, file=sys.stderr)
+        os.makedirs("output", exist_ok=True)
+        with open("output/model-status.txt", "w", encoding="utf-8") as f:
+            f.write(msg + "\n")
         return {}
 
 
