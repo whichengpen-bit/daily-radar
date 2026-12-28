@@ -282,12 +282,6 @@
     },
     {
       "category": "free",
-      "name": "免费资源网络社群",
-      "type": "rss",
-      "url": "https://free.com.tw/feed"
-    },
-    {
-      "category": "free",
       "name": "少数派",
       "type": "rss",
       "url": "https://sspai.com/feed"
