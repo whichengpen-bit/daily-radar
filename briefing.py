@@ -284,16 +284,27 @@ def llm_summaries(cfg, flat):
     try:
         if "generativelanguage.googleapis.com" in base:
             # Gemini 原生介面（新版 key 走 OpenAI 相容路徑會 404）
-            url = ("https://generativelanguage.googleapis.com/v1beta/models/"
-                   + model + ":generateContent")
-            body = json.dumps({
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
-            }).encode()
-            raw = fetch(url, data=body, headers={
-                "x-goog-api-key": key,
-                "Content-Type": "application/json"}, timeout=180)
-            text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
+            candidates = [model, "gemini-2.5-flash", "gemini-flash-latest",
+                          "gemini-2.0-flash", "gemini-1.5-flash"]
+            last_err = None
+            text = None
+            for m in dict.fromkeys(candidates):
+                url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+                       + m + ":generateContent")
+                body = json.dumps({
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
+                }).encode()
+                try:
+                    raw = fetch(url, data=body, headers={
+                        "x-goog-api-key": key,
+                        "Content-Type": "application/json"}, timeout=180)
+                    text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
+                    break
+                except Exception as e:
+                    last_err = e
+            if text is None:
+                raise last_err
         else:
             body = json.dumps({
                 "model": model, "temperature": 0.2, "max_tokens": 4096,
