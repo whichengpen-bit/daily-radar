@@ -1,1 +1,1 @@
-模型摘要失败，退回标题模式: HTTPError: HTTP Error 404: Not Found (base=https://generativelanguage.googleapis.com/v1beta/openai model=gemini-2.5-flash key_len=53)
+模型摘要失败，退回标题模式: HTTPError: HTTP Error 404: Not Found (base=https://generativelanguage.googleapis.com/v1beta/openai model=gemini-2.0-flash key_len=53)
