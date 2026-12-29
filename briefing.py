@@ -192,7 +192,10 @@ def from_wikipedia(src):
     items = []
     for i, p in enumerate(json.loads(fetch(u)).get("query", {}).get("mostviewed", [])):
         title = p.get("title", "")
-        if not title or title.startswith(("Main Page", "Special:")):
+        low = title.lower()
+        blocked = (".xxx", "porn", "featured pictures", "featured lists",
+                   "wikipedia:", "category:", "portal:", "help:", "file:")
+        if not title or title.startswith(("Main Page", "Special:")) or any(b in low for b in blocked):
             continue
         items.append({
             "title": f"Wikipedia 热门 #{i + 1}: {title}",
