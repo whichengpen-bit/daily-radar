@@ -2,8 +2,8 @@ name: Daily Briefing
 
 on:
   schedule:
-    # 每天 UTC 04:00 = 北京时间 12:00。改时间改这里（cron 用 UTC）。
-    - cron: '0 4 * * *'  # 北京时间每天 12:00
+    # 每天 UTC 03:47 = 北京时间 11:47（避开整点，GitHub 排程整点易延遲）。改时间改这里（cron 用 UTC）。
+    - cron: '47 3 * * *'  # 北京时间每天 11:47
   workflow_dispatch: {}
 
 permissions:
