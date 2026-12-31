@@ -39,7 +39,7 @@
    "id": "trending",
    "name": "全球热门",
    "note": "全世界正在搜什么、看什么、押什么",
-   "max_items": 14,
+   "max_items": 18,
    "min_score": 0
   }
  ],
