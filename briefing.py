@@ -307,77 +307,125 @@ def select(cfg, items):
 
 # ---------- 模型摘要（OpenAI 相容介面，key 走环境变量） ----------
 
-def llm_summaries(cfg, flat):
-    key = os.environ.get("LLM_API_KEY", "")
-    if not key:
-        return {}
-    base = (os.environ.get("LLM_BASE_URL") or "").strip()
-    if not base.startswith("https://") or not base.isascii():
-        base = cfg.get("llm", {}).get("base_url", "https://api.groq.com/openai/v1")
-    model = (os.environ.get("LLM_MODEL") or "").strip()
-    if not model or model == "gemini-2.5-flash":
-        model = cfg.get("llm", {}).get("model", "gemini-2.0-flash")
-    lines = [f"{n}. [{it['category']}] {it['title']}"
-             + (f" — {it['summary']}" if it.get("summary") else "")
-             for n, it in enumerate(flat)]
-    prompt = ("以下是今天的新闻标题与简介。为每一条写一句中文摘要（30 字内），"
-              "只能根据给的文字，不得加入未提供的事实、数字或评价；"
-              "免费好康若文字提到要绑卡或付费试用，摘要须明说。"
-              "只回传 JSON 物件，键是编号字串，值是摘要，不要其他文字。\n\n"
-              + "\n".join(lines))
+def has_zh(text):
+    return len(re.findall(r"[\u4e00-\u9fff]", text or "")) >= 4
+
+
+def llm_enrich(cfg, flat, out_dir):
+    """标题翻简体中文 + 一句摘要。快取在 output/translation-cache.json，
+    同标题只翻一次；失败回退英文标题，不挡发布。回传统计 dict。"""
+    cache_path = os.path.join(out_dir, "translation-cache.json")
+    cache = {}
     try:
-        if "generativelanguage.googleapis.com" in base:
-            # Gemini 原生介面（新版 key 走 OpenAI 相容路徑會 404）
-            candidates = ["gemini-2.5-flash-lite", "gemini-3-flash-preview",
-                          "gemini-flash-lite-latest", "gemini-2.5-flash",
-                          "gemini-flash-latest", "gemma-4-31b-it"]
-            last_err = None
-            text = None
-            for m in dict.fromkeys(candidates):
-                url = ("https://generativelanguage.googleapis.com/v1beta/models/"
-                       + m + ":generateContent")
-                body = json.dumps({
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.2, "maxOutputTokens": 8192},
-                }).encode()
-                try:
-                    raw = fetch(url, data=body, headers={
-                        "x-goog-api-key": key,
-                        "Content-Type": "application/json"}, timeout=180)
-                    text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
-                    break
-                except Exception as e:
-                    last_err = Exception(f"{m}: {e}")
-            if text is None:
-                try:
-                    raw = fetch("https://generativelanguage.googleapis.com/v1beta/models",
-                                headers={"x-goog-api-key": key}, timeout=60)
-                    names = [m.get("name", "") for m in json.loads(raw).get("models", [])]
-                    raise Exception(f"{last_err} | 可用模型: {names[:15]}")
-                except Exception as e2:
-                    raise Exception(f"{last_err} | 列模型也失敗: {e2}")
+        with open(cache_path, encoding="utf-8") as f:
+            cache = json.load(f)
+    except Exception:
+        cache = {}
+    keys = [hashlib.sha1(it["title"].strip().lower().encode()).hexdigest()[:16]
+            for it in flat]
+    stats = {"total": len(flat), "cache_hits": 0, "translated": 0,
+             "model": "", "zh_titles": 0}
+    todo = []
+    for it, k in zip(flat, keys):
+        hit = cache.get(k)
+        if hit and hit.get("t"):
+            it["title_zh"], it["zh"] = hit["t"], hit.get("s", "")
+            stats["cache_hits"] += 1
         else:
-            body = json.dumps({
-                "model": model, "temperature": 0.2, "max_tokens": 4096,
-                "messages": [{"role": "user", "content": prompt}]}).encode()
-            raw = fetch(base.strip().rstrip("`，,、 ").rstrip("/") + "/chat/completions",
-                        data=body, headers={
-                            "Authorization": f"Bearer {key}",
-                            "Content-Type": "application/json"}, timeout=180)
-            text = json.loads(raw)["choices"][0]["message"]["content"].strip()
-        data = json.loads(text[text.find("{"):text.rfind("}") + 1])
+            todo.append((it, k))
+    key = os.environ.get("LLM_API_KEY", "")
+    if todo and key:
+        base = (os.environ.get("LLM_BASE_URL") or "").strip()
+        if not base.startswith("https://") or not base.isascii():
+            base = cfg.get("llm", {}).get("base_url", "https://api.groq.com/openai/v1")
+        model = (os.environ.get("LLM_MODEL") or "").strip()
+        if not model or model == "gemini-2.5-flash":
+            model = cfg.get("llm", {}).get("model", "gemini-2.0-flash")
+        lines = [f"{n}. [{it['category']}] {it['title']}"
+                 + (f" — {it['summary'][:200]}" if it.get("summary") else "")
+                 for n, (it, k) in enumerate(todo)]
+        prompt = ("以下是新闻标题与简介。为每一条做两件事："
+                  "t = 标题翻成简体中文（专有名词、队名、人名、品牌保留英文，"
+                  "数字与价格照原文；原标题已是中文则 t 照抄原标题）；"
+                  "s = 一句简体中文摘要（30 字内），只能根据给的文字，"
+                  "不得加入未提供的事实、数字或评价；"
+                  "免费好康若文字提到要绑卡或付费试用，摘要须明说。"
+                  "只回传 JSON 物件，键是编号字串，值是 {\"t\": 标题, \"s\": 摘要}，"
+                  "不要其他文字。\n\n" + "\n".join(lines))
         try:
-            os.remove("output/model-status.txt")
-        except OSError:
-            pass
-        return {int(k): str(v).strip() for k, v in data.items() if str(v).strip()}
-    except Exception as e:
-        msg = f"模型摘要失败，退回标题模式: {type(e).__name__}: {e} (base={base} model={model} key_len={len(key)})"
-        print(msg, file=sys.stderr)
-        os.makedirs("output", exist_ok=True)
-        with open("output/model-status.txt", "w", encoding="utf-8") as f:
-            f.write(msg + "\n")
-        return {}
+            if "generativelanguage.googleapis.com" in base:
+                candidates = ["gemini-2.5-flash-lite", "gemini-flash-lite-latest",
+                              "gemini-2.5-flash", "gemini-flash-latest",
+                              "gemini-3-flash-preview", "gemma-4-31b-it"]
+                last_err, text = None, None
+                for m in dict.fromkeys(candidates):
+                    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+                           + m + ":generateContent")
+                    body = json.dumps({
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.2,
+                                             "maxOutputTokens": 8192,
+                                             "responseMimeType": "application/json"},
+                    }).encode()
+                    try:
+                        raw = fetch(url, data=body, headers={
+                            "x-goog-api-key": key,
+                            "Content-Type": "application/json"}, timeout=180)
+                        text = json.loads(raw)["candidates"][0]["content"]["parts"][0]["text"].strip()
+                        if text:
+                            stats["model"] = m
+                            break
+                        last_err = Exception(f"{m}: 空回應")
+                    except Exception as e:
+                        last_err = Exception(f"{m}: {e}")
+                if not text:
+                    raise Exception(str(last_err))
+            else:
+                body = json.dumps({
+                    "model": model, "temperature": 0.2, "max_tokens": 8192,
+                    "response_format": {"type": "json_object"},
+                    "messages": [{"role": "user", "content": prompt}]}).encode()
+                raw = fetch(base.strip().rstrip("`，,、 ").rstrip("/") + "/chat/completions",
+                            data=body, headers={
+                                "Authorization": f"Bearer {key}",
+                                "Content-Type": "application/json"}, timeout=180)
+                text = json.loads(raw)["choices"][0]["message"]["content"].strip()
+                stats["model"] = model
+            text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.M).strip()
+            data = json.loads(text[text.find("{"):text.rfind("}") + 1])
+            for n, (it, k) in enumerate(todo):
+                v = data.get(str(n)) or {}
+                if isinstance(v, str):
+                    v = {"t": "", "s": v}
+                t = str(v.get("t", "")).strip()
+                s = str(v.get("s", "")).strip()
+                if t:
+                    it["title_zh"], it["zh"] = t, s
+                    cache[k] = {"t": t, "s": s, "ts": int(NOW)}
+                    stats["translated"] += 1
+            try:
+                os.remove(os.path.join(out_dir, "model-status.txt"))
+            except OSError:
+                pass
+        except Exception as e:
+            msg = (f"模型翻译/摘要失败，退回英文标题: {type(e).__name__}: {e} "
+                   f"(base={base} model={model} key_len={len(key)})")
+            print(msg, file=sys.stderr)
+            os.makedirs(out_dir, exist_ok=True)
+            with open(os.path.join(out_dir, "model-status.txt"), "w",
+                      encoding="utf-8") as f:
+                f.write(msg + "\n")
+    # 快取修剪：14 天外或超过 2000 条删旧
+    cutoff = NOW - 14 * 86400
+    cache = {k: v for k, v in cache.items() if v.get("ts", 0) >= cutoff}
+    if len(cache) > 2000:
+        cache = dict(sorted(cache.items(), key=lambda kv: -kv[1].get("ts", 0))[:2000])
+    os.makedirs(out_dir, exist_ok=True)
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump(cache, f, ensure_ascii=False)
+    stats["zh_titles"] = sum(1 for it in flat
+                             if has_zh(it.get("title_zh") or it["title"]))
+    return stats
 
 
 # ---------- 产出 ----------
@@ -394,9 +442,12 @@ def render_html(cfg, picked, now, tz, model_used):
         rows = []
         for it in picked[cat["id"]]:
             summ = f'<p class="sum">{html.escape(it["zh"])}</p>' if it.get("zh") else ""
+            disp = it.get("title_zh") or it["title"]
+            orig = (f'<p class="orig">原文：{html.escape(it["title"])}</p>'
+                    if disp != it["title"] else "")
             rows.append(
                 f'<article class="item"><h3><a href="{html.escape(it["url"], quote=True)}" '
-                f'target="_blank" rel="noopener">{html.escape(it["title"])}</a></h3>{summ}'
+                f'target="_blank" rel="noopener">{html.escape(disp)}</a></h3>{orig}{summ}'
                 f'<p class="meta">{html.escape(it["source"])}'
                 f'{" · " + fmt_time(it.get("published"), tz) if it.get("published") else ""}</p></article>')
         if not rows:
@@ -429,6 +480,7 @@ h2{{font-size:20px}} .note{{color:var(--muted);font-size:13px}}
 h3{{font-size:17px;line-height:1.45;font-weight:600}}
 h3 a{{color:var(--ink);text-decoration:none}} h3 a:hover{{color:var(--accent)}}
 .sum{{font-size:15px;margin-top:8px}}
+.orig{{color:var(--muted);font-size:13px;margin-top:4px}}
 .meta{{color:var(--muted);font-size:13px;margin-top:8px}}
 .empty{{color:var(--muted);font-size:15px;padding:16px 0}}
 footer{{margin-top:48px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--muted)}}
@@ -439,7 +491,7 @@ footer a{{color:var(--accent);text-decoration:none;font-weight:600}}
 <p class="sub">{date_str} · 更新于 {now.strftime("%H:%M")}（{html.escape(cfg.get("timezone_label", "UTC+8"))}）· 今日精选 {total} 条</p></header>
 {"".join(sections)}
 <footer>{f'<div class="links">{links}</div>' if links else ""}
-<p>来源为配置的公开 RSS 与 API，自动抓取、去重、评分后精选{"，中文摘要由 AI 生成" if model_used else ""}。点标题看原文。内容只整理新闻，不构成推荐或交易建议。</p>
+<p>来源为配置的公开 RSS 与 API，自动抓取、去重、评分后精选{"，中文标题与摘要由 AI 翻译生成" if model_used else ""}。点标题看原文。内容只整理新闻，不构成推荐或交易建议。</p>
 </footer></main></body></html>
 """
 
@@ -451,7 +503,9 @@ def render_markdown(cfg, picked, now, tz):
         if not picked[cat["id"]]:
             lines.append("今天这个主题没有够好的素材，先空着，不灌水。")
         for it in picked[cat["id"]]:
-            lines.append(f"- [{it['title']}]({it['url']})"
+            disp = it.get("title_zh") or it["title"]
+            lines.append(f"- [{disp}]({it['url']})"
+                         + (f"（原文：{it['title']}）" if disp != it["title"] else "")
                          + (f" — {it['zh']}" if it.get("zh") else "")
                          + f"（{it['source']}）")
         lines.append("")
@@ -496,17 +550,17 @@ def main():
     items, errors = collect(cfg)
     picked = select(cfg, items)
     flat = [it for cat in cfg["categories"] for it in picked[cat["id"]]]
-    summaries = {} if args.no_model else llm_summaries(cfg, flat)
-    for n, it in enumerate(flat):
-        it["zh"] = summaries.get(n, "")
+    out_dir = cfg.get("output_dir", "output")
+    stats = ({"total": len(flat), "cache_hits": 0, "translated": 0,
+              "model": "", "zh_titles": 0} if args.no_model
+             else llm_enrich(cfg, flat, out_dir))
 
     now = datetime.now(tz)
-    out_dir = cfg.get("output_dir", "output")
     os.makedirs(out_dir, exist_ok=True)
     html_path = os.path.join(out_dir, "index.html")
     md_path = os.path.join(out_dir, f"{now.strftime('%Y-%m-%d')}.md")
     with open(html_path, "w", encoding="utf-8") as f:
-        f.write(render_html(cfg, picked, now, tz, bool(summaries)))
+        f.write(render_html(cfg, picked, now, tz, bool(stats["translated"] or stats["cache_hits"])))
     markdown = render_markdown(cfg, picked, now, tz)
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(markdown)
@@ -519,7 +573,7 @@ def main():
                                   for c in cfg["categories"]},
                   "picked": {c["id"]: len(picked[c["id"]])
                              for c in cfg["categories"]},
-                  "summaries": len(summaries), "picked_total": len(flat)}},
+                  "translation": stats, "picked_total": len(flat)}},
         ensure_ascii=False, indent=1))
 
 
