@@ -229,10 +229,34 @@ def from_polymarket(src):
     return items
 
 
+def from_xtrends(src):
+    page = fetch("https://trends24.in/").decode("utf-8", "ignore")
+    pat = re.compile(r'href="https://twitter\.com/search\?q=([^"]+)" class=trend-link>([^<]+)</a>'
+                     r'(?:<span class=tweet-count data-count=(\d+)>)?')
+    items, seen = [], set()
+    for q, name, count in pat.findall(page):
+        name = html.unescape(name).strip()
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        vol = f"，{int(count):,} 帖" if count else ""
+        items.append({
+            "title": f"X 热门 #{len(items) + 1}: {name}",
+            "url": "https://x.com/search?q=" + q,
+            "published": NOW,
+            "summary": f"X 全球趋势榜第 {len(items) + 1} 名{vol}",
+            "source": src.get("name", "X 热门"), "category": src["category"],
+            "extra": max(0, 30 - len(items) * 3)})
+        if len(items) >= 5:
+            break
+    return items
+
+
 FETCHERS = {"rss": from_rss, "hackernews": from_hackernews,
             "github": from_github, "reddit": from_reddit,
             "telegram": from_telegram, "bluesky": from_bluesky,
-            "wikipedia": from_wikipedia, "polymarket": from_polymarket}
+            "wikipedia": from_wikipedia, "polymarket": from_polymarket,
+            "xtrends": from_xtrends}
 
 # ---------- 打分精选 ----------
 
