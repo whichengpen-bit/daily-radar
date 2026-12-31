@@ -284,14 +284,20 @@ def collect(cfg):
             errors.append(f"{src.get('name', src['type'])}: 未知来源类型")
             continue
         try:
-            items.extend(fn(src))
+            got = fn(src)
+            for it in got:
+                if src.get("max_age_hours"):
+                    it["max_age_hours"] = src["max_age_hours"]
+            items.extend(got)
         except Exception as e:
             errors.append(f"{src.get('name', src['type'])}: {type(e).__name__}")
     max_age = cfg.get("max_age_hours", 36) * 3600
     exclude = re.compile(cfg["exclude_pattern"], re.I) if cfg.get("exclude_pattern") else None
     out = []
     for it in items:
-        if it.get("published") and NOW - it["published"] > max_age:
+        age_limit = it.pop("max_age_hours", None)
+        age_limit = age_limit * 3600 if age_limit else max_age
+        if it.get("published") and NOW - it["published"] > age_limit:
             continue
         if exclude and exclude.search(it["title"]):
             continue

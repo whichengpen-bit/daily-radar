@@ -36,6 +36,13 @@
    "min_score": 0
   },
   {
+   "id": "youtube",
+   "name": "YouTube 最新",
+   "note": "AI/科技種子頻道最新影片，非熱門榜",
+   "max_items": 6,
+   "min_score": 0
+  },
+  {
    "id": "trending",
    "name": "全球热门",
    "note": "全世界正在搜什么、看什么、押什么",
@@ -485,6 +492,76 @@
    "category": "trending",
    "name": "X 热门",
    "type": "xtrends"
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · OpenAI",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Google DeepMind",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Anthropic",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Hugging Face",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHlNU7kIZhRgSbhHvFoy72w",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Fireship",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Two Minute Papers",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Google for Developers",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Microsoft Developer",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsMica-v34Irf9KVTh6xx-g",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Yannic Kilcher",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZHmQk67mSJgfCCTn7xBfew",
+   "max_age_hours": 72
+  },
+  {
+   "category": "youtube",
+   "name": "YouTube · Matt Wolfe",
+   "type": "rss",
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChpleBmo18P08aKCIgti38g",
+   "max_age_hours": 72
   }
  ],
  "timezone_label": "北京时间",
