@@ -2,8 +2,8 @@ name: Daily Briefing
 
 on:
   schedule:
-    # 每天 UTC 23:30 = 北京时间次日 07:30。改时间改这里（cron 用 UTC）。
-    - cron: '47 3 * * *'
+    # 每小時 UTC :47 執行（台北時間每小時 :47）。cron 用 UTC。
+    - cron: '47 * * * *'
   workflow_dispatch: {}
 
 permissions:
