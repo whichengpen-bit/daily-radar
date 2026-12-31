@@ -367,13 +367,54 @@ def from_zhihu(src):
     return items
 
 
+def from_reddit_hot(src):
+    """Reddit 热门：Monid 免费端点 maxCost 0，key 只从环境变量
+    MONID_API_KEY 读（GitHub Actions secret）。无 key 或端点
+    不可用时回空，不挡整页。取 r/popular hot 前 5。"""
+    key = os.environ.get("MONID_API_KEY", "").strip()
+    if not key:
+        return []
+    body = json.dumps({
+        "provider": "sft", "endpoint": "/free/reddit/subreddit-posts",
+        "input": {"body": {"subreddit": "popular", "sort": "hot", "limit": 10}},
+        "maxCost": 0}).encode()
+    try:
+        data = json.loads(fetch(
+            "https://api.monid.ai/v1/run", timeout=60, data=body,
+            headers={"Authorization": "Bearer " + key,
+                     "Content-Type": "application/json"}))
+    except Exception:
+        return []
+    out = data.get("output") or {}
+    rows = out.get("posts") or out.get("items") or out.get("results") or []
+    if isinstance(out, list):
+        rows = out
+    items = []
+    for rank, p in enumerate(rows[:5]):
+        if not isinstance(p, dict) or not p.get("title"):
+            continue
+        url = p.get("url") or p.get("permalink") or ""
+        if url.startswith("/"):
+            url = "https://www.reddit.com" + url
+        likes = p.get("likes") or p.get("score") or 0
+        items.append({
+            "title": f"Reddit热门 #{rank + 1}: {clean(p['title'], 200)}",
+            "url": url, "published": NOW,
+            "summary": f"Reddit 热门第 {rank + 1} 名，赞 {likes}",
+            "source": src.get("name", "Reddit热门"),
+            "category": src["category"],
+            "extra": max(0, 50 - rank * 2)})
+    return items
+
+
 FETCHERS = {"rss": from_rss, "hackernews": from_hackernews,
             "github": from_github, "reddit": from_reddit,
             "telegram": from_telegram, "bluesky": from_bluesky,
             "wikipedia": from_wikipedia, "polymarket": from_polymarket,
             "xtrends": from_xtrends, "arxiv": from_arxiv,
             "producthunt": from_producthunt, "weibo": from_weibo,
-            "bilibili": from_bilibili, "zhihu": from_zhihu}
+            "bilibili": from_bilibili, "zhihu": from_zhihu,
+            "reddit_hot": from_reddit_hot}
 
 # ---------- 打分精选 ----------
 

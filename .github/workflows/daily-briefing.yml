@@ -26,6 +26,7 @@ jobs:
           # 在 repo Settings → Secrets and variables → Actions 里填。
           # 不填 LLM_API_KEY 也能跑，自动退回标题+连结模式。
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          MONID_API_KEY: ${{ secrets.MONID_API_KEY }}
           LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

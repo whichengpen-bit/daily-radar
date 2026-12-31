@@ -58,10 +58,10 @@
   },
   {
    "id": "hotboard",
-   "max_items": 15,
+   "max_items": 20,
    "min_score": 0,
    "name": "全网热榜",
-   "note": "微博热搜、B站热门、知乎热榜，每榜前五",
+   "note": "微博热搜、B站热门、知乎热榜、Reddit热门，每榜前五",
    "per_source_cap": 5
   },
   {
@@ -608,6 +608,12 @@
    "enabled": true,
    "name": "知乎热榜",
    "type": "zhihu"
+  },
+  {
+   "category": "hotboard",
+   "enabled": true,
+   "name": "Reddit热门",
+   "type": "reddit_hot"
   }
  ],
  "timezone_label": "北京时间",
