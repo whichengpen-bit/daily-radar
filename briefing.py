@@ -303,12 +303,77 @@ def from_producthunt(src):
     return items[:10]
 
 
+def from_weibo(src):
+    """微博热搜：官方入口被访客系统挡，改用免费聚合 uapis（主）
+    与 xxapi（备），免 key。每小时 1 次。取前 5。"""
+    rows = []
+    try:
+        data = json.loads(fetch("https://uapis.cn/api/v1/misc/hotboard?type=weibo"))
+        rows = [(r.get("title"), r.get("url"), r.get("hot_value"))
+                for r in data.get("list", [])]
+    except Exception:
+        rows = []
+    if not rows:
+        data = json.loads(fetch("https://v2.xxapi.cn/api/weibohot"))
+        rows = [(r.get("title"), r.get("url"), r.get("hot"))
+                for r in data.get("data", [])]
+    items = []
+    for rank, (title, url, hot) in enumerate(rows[:5]):
+        if not title:
+            continue
+        items.append({
+            "title": f"微博热搜 #{rank + 1}: {clean(title, 200)}",
+            "url": url or "https://s.weibo.com/weibo?q=" + urllib.parse.quote(title),
+            "published": NOW,
+            "summary": f"微博热搜第 {rank + 1} 名" + (f"，热度 {hot}" if hot else ""),
+            "source": src.get("name", "微博热搜"), "category": src["category"],
+            "extra": max(0, 50 - rank * 2)})
+    return items
+
+
+def from_bilibili(src):
+    """B站热门：官方 popular 接口，免 key，取前 5。"""
+    data = json.loads(fetch(
+        "https://api.bilibili.com/x/web-interface/popular?ps=5&pn=1",
+        headers={"Referer": "https://www.bilibili.com/"}))
+    items = []
+    for rank, v in enumerate((data.get("data") or {}).get("list", [])[:5]):
+        views = (v.get("stat") or {}).get("view") or 0
+        items.append({
+            "title": f"B站热门 #{rank + 1}: {clean(v.get('title') or '', 200)}",
+            "url": v.get("short_link_v2") or f"https://www.bilibili.com/video/{v.get('bvid', '')}",
+            "published": NOW,
+            "summary": f"B站热门第 {rank + 1} 名，UP主 {(v.get('owner') or {}).get('name', '')}，播放 {views:,}",
+            "source": src.get("name", "B站热门"), "category": src["category"],
+            "extra": max(0, 50 - rank * 2)})
+    return items
+
+
+def from_zhihu(src):
+    """知乎热榜：官方 api.zhihu.com 热榜接口，免 key，取前 5。"""
+    data = json.loads(fetch("https://api.zhihu.com/topstory/hot-list?limit=5"))
+    items = []
+    for rank, entry in enumerate(data.get("data", [])[:5]):
+        t = entry.get("target") or {}
+        if not t.get("title"):
+            continue
+        items.append({
+            "title": f"知乎热榜 #{rank + 1}: {clean(t['title'], 200)}",
+            "url": f"https://www.zhihu.com/question/{t.get('id', '')}",
+            "published": NOW,
+            "summary": f"知乎热榜第 {rank + 1} 名，{entry.get('detail_text', '')}",
+            "source": src.get("name", "知乎热榜"), "category": src["category"],
+            "extra": max(0, 50 - rank * 2)})
+    return items
+
+
 FETCHERS = {"rss": from_rss, "hackernews": from_hackernews,
             "github": from_github, "reddit": from_reddit,
             "telegram": from_telegram, "bluesky": from_bluesky,
             "wikipedia": from_wikipedia, "polymarket": from_polymarket,
             "xtrends": from_xtrends, "arxiv": from_arxiv,
-            "producthunt": from_producthunt}
+            "producthunt": from_producthunt, "weibo": from_weibo,
+            "bilibili": from_bilibili, "zhihu": from_zhihu}
 
 # ---------- 打分精选 ----------
 
@@ -374,7 +439,7 @@ def select(cfg, items):
         sub.sort(key=lambda i: (-i["score"], -(i.get("published") or 0)))
         # 来源够多时同一来源最多 2 条，避免占满分区；来源少则不设限
         n_src = len({i["source"] for i in sub})
-        cap = 99 if n_src < 2 else 3 if n_src == 2 else 2
+        cap = cat.get("per_source_cap") or (99 if n_src < 2 else 3 if n_src == 2 else 2)
         chosen, per_source = [], {}
         for it in sub:
             if per_source.get(it["source"], 0) >= cap:
