@@ -1,13 +1,6 @@
 {
  "categories": [
   {
-   "id": "free",
-   "max_items": 10,
-   "min_score": 20,
-   "name": "免费好康",
-   "note": "免费工具、额度与开源资源"
-  },
-  {
    "id": "ai",
    "max_items": 10,
    "min_score": 25,
@@ -62,6 +55,13 @@
    "min_score": 0,
    "name": "全球热门",
    "note": "全世界正在搜什么、看什么、押什么"
+  },
+  {
+   "id": "free",
+   "max_items": 10,
+   "min_score": 20,
+   "name": "免费好康",
+   "note": "免费工具、额度与开源资源"
   }
  ],
  "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak|\\$\\d|%\\s*off|coupon|deal of|free shipping|buy one get",

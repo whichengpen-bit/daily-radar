@@ -523,7 +523,9 @@ def render_html(cfg, picked, now, tz, model_used):
     date_str = now.strftime("%Y 年 %m 月 %d 日")
     total = sum(len(v) for v in picked.values())
     sections = []
-    for cat in cfg["categories"]:
+    # 免费好康永远置底，不受 config 分类顺序影响
+    cats = sorted(cfg["categories"], key=lambda c: c["id"] == "free")
+    for cat in cats:
         rows = []
         for it in picked[cat["id"]]:
             summ = f'<p class="sum">{html.escape(it["zh"])}</p>' if it.get("zh") else ""
