@@ -57,6 +57,14 @@
    "note": "全世界正在搜什么、看什么、押什么"
   },
   {
+   "id": "hotboard",
+   "max_items": 15,
+   "min_score": 0,
+   "name": "全网热榜",
+   "note": "微博热搜、B站热门、知乎热榜，每榜前五",
+   "per_source_cap": 5
+  },
+  {
    "id": "free",
    "max_items": 10,
    "min_score": 20,
@@ -582,6 +590,24 @@
    "max_age_hours": 72,
    "name": "Product Hunt",
    "type": "producthunt"
+  },
+  {
+   "category": "hotboard",
+   "enabled": true,
+   "name": "微博热搜",
+   "type": "weibo"
+  },
+  {
+   "category": "hotboard",
+   "enabled": true,
+   "name": "B站热门",
+   "type": "bilibili"
+  },
+  {
+   "category": "hotboard",
+   "enabled": true,
+   "name": "知乎热榜",
+   "type": "zhihu"
   }
  ],
  "timezone_label": "北京时间",
