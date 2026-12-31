@@ -369,8 +369,9 @@ def llm_enrich(cfg, flat, out_dir):
                  + (f" — {it['summary'][:200]}" if it.get("summary") else "")
                  for n, (it, k) in enumerate(todo)]
         prompt = ("以下是新闻标题与简介。为每一条做两件事："
-                  "t = 标题翻成简体中文（专有名词、队名、人名、品牌保留英文，"
-                  "数字与价格照原文；原标题已是中文则 t 照抄原标题）；"
+                  "t = 标题的简体中文翻译，必须是中文句子，禁止照抄英文原标题；"
+                  "只有专有名词、队名、人名、品牌保留英文，数字与价格照原文；"
+                  "原标题已是中文则 t 照抄原标题；"
                   "s = 一句简体中文摘要（30 字内），只能根据给的文字，"
                   "不得加入未提供的事实、数字或评价；"
                   "免费好康若文字提到要绑卡或付费试用，摘要须明说。"
@@ -423,10 +424,12 @@ def llm_enrich(cfg, flat, out_dir):
                     v = {"t": "", "s": v}
                 t = str(v.get("t", "")).strip()
                 s = str(v.get("s", "")).strip()
-                if t:
+                if t and (has_zh(t) or has_zh(it["title"])):
                     it["title_zh"], it["zh"] = t, s
                     cache[k] = {"t": t, "s": s, "ts": int(NOW)}
                     stats["translated"] += 1
+                elif s:
+                    it["zh"] = s  # 译文不合格不进快取，下轮重翻；摘要先用
             try:
                 os.remove(os.path.join(out_dir, "model-status.txt"))
             except OSError:
