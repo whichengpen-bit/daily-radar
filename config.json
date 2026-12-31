@@ -15,6 +15,20 @@
    "note": "模型、产品与开源专案"
   },
   {
+   "id": "papers",
+   "max_items": 5,
+   "min_score": 0,
+   "name": "AI 论文精选",
+   "note": "arXiv 热门论文，社群投票前五"
+  },
+  {
+   "id": "producthunt",
+   "max_items": 5,
+   "min_score": 0,
+   "name": "Product Hunt 今日产品",
+   "note": "官方 feed 最新产品，无票数不排名"
+  },
+  {
    "id": "football",
    "max_items": 10,
    "min_score": 0,
@@ -30,24 +44,24 @@
   },
   {
    "id": "hot",
-   "name": "时事热点",
-   "note": "只做新闻摘要与连结，标题照原文",
    "max_items": 10,
-   "min_score": 0
+   "min_score": 0,
+   "name": "时事热点",
+   "note": "只做新闻摘要与连结，标题照原文"
   },
   {
    "id": "youtube",
-   "name": "YouTube 最新",
-   "note": "AI/科技種子頻道最新影片，非熱門榜",
    "max_items": 6,
-   "min_score": 0
+   "min_score": 0,
+   "name": "YouTube 最新",
+   "note": "AI/科技種子頻道最新影片，非熱門榜"
   },
   {
    "id": "trending",
-   "name": "全球热门",
-   "note": "全世界正在搜什么、看什么、押什么",
    "max_items": 18,
-   "min_score": 0
+   "min_score": 0,
+   "name": "全球热门",
+   "note": "全世界正在搜什么、看什么、押什么"
   }
  ],
  "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak|\\$\\d|%\\s*off|coupon|deal of|free shipping|buy one get",
@@ -148,12 +162,6 @@
  "sources": [
   {
    "category": "free",
-   "name": "Product Hunt",
-   "type": "rss",
-   "url": "https://www.producthunt.com/feed"
-  },
-  {
-   "category": "free",
    "name": "Hacker News",
    "queries": [
     "free tier",
@@ -248,43 +256,43 @@
    "type": "bluesky"
   },
   {
-   "type": "rss",
-   "name": "BBC News",
    "category": "hot",
+   "name": "BBC News",
+   "type": "rss",
    "url": "https://feeds.bbci.co.uk/news/rss.xml"
   },
   {
-   "type": "hackernews",
-   "name": "Hacker News 热门",
    "category": "hot",
-   "front_page": true
+   "front_page": true,
+   "name": "Hacker News 热门",
+   "type": "hackernews"
   },
   {
-   "type": "bluesky",
-   "name": "Bluesky",
-   "category": "hot",
    "actors": [
     "bsky.app"
-   ]
+   ],
+   "category": "hot",
+   "name": "Bluesky",
+   "type": "bluesky"
   },
   {
-   "type": "reddit",
-   "name": "Reddit 热门",
+   "_comment": "2026-12-29 实测 reddit.com 回 403 Blocked，预设关闭；你的环境能抓再打开。",
    "category": "hot",
+   "enabled": false,
+   "name": "Reddit 热门",
    "subreddits": [
     "worldnews",
     "news"
    ],
-   "enabled": false,
-   "_comment": "2026-12-29 实测 reddit.com 回 403 Blocked，预设关闭；你的环境能抓再打开。"
+   "type": "reddit"
   },
   {
-   "type": "rss",
-   "name": "Google News",
+   "_comment": "2026-12-28 实测回 503、GDELT 回 429，可能被挡，预设关闭。",
    "category": "hot",
-   "url": "https://news.google.com/rss",
    "enabled": false,
-   "_comment": "2026-12-28 实测回 503、GDELT 回 429，可能被挡，预设关闭。"
+   "name": "Google News",
+   "type": "rss",
+   "url": "https://news.google.com/rss"
   },
   {
    "category": "free",
@@ -495,73 +503,85 @@
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · OpenAI",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXZCJLdBC09xxGZ6gcdrc6A"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Google DeepMind",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCP7jMXSY2xbc3KCAE0MHQ-A"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Anthropic",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCrDwWp7EBBv4NwvScIpBDOA"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Hugging Face",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHlNU7kIZhRgSbhHvFoy72w",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCHlNU7kIZhRgSbhHvFoy72w"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Fireship",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Two Minute Papers",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Google for Developers",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_x5XG1OV2P6uZZ5FSM9Ttw"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Microsoft Developer",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsMica-v34Irf9KVTh6xx-g",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCsMica-v34Irf9KVTh6xx-g"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Yannic Kilcher",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZHmQk67mSJgfCCTn7xBfew",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCZHmQk67mSJgfCCTn7xBfew"
   },
   {
    "category": "youtube",
+   "max_age_hours": 72,
    "name": "YouTube · Matt Wolfe",
    "type": "rss",
-   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChpleBmo18P08aKCIgti38g",
-   "max_age_hours": 72
+   "url": "https://www.youtube.com/feeds/videos.xml?channel_id=UChpleBmo18P08aKCIgti38g"
+  },
+  {
+   "category": "papers",
+   "max_age_hours": 120,
+   "name": "arXiv 热门论文",
+   "type": "arxiv"
+  },
+  {
+   "category": "producthunt",
+   "max_age_hours": 72,
+   "name": "Product Hunt",
+   "type": "producthunt"
   }
  ],
  "timezone_label": "北京时间",

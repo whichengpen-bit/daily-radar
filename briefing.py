@@ -252,11 +252,63 @@ def from_xtrends(src):
     return items
 
 
+def from_arxiv(src):
+    """arXiv 每日 AI 論文精選：Hugging Face daily papers 榜（arXiv 論文，
+    社群投票排序，免 key），取投票前 5。標題摘要走翻譯管線。"""
+    data = json.loads(fetch("https://huggingface.co/api/daily_papers"))
+    papers = []
+    for entry in data:
+        p = entry.get("paper") or {}
+        if not p.get("title") or not p.get("id"):
+            continue
+        papers.append((p.get("upvotes") or 0, entry, p))
+    papers.sort(key=lambda x: -x[0])
+    items = []
+    for rank, (votes, entry, p) in enumerate(papers[:5]):
+        items.append({
+            "title": clean(p["title"], 300),
+            "url": f"https://arxiv.org/abs/{p['id']}",
+            "published": parse_date(entry.get("publishedAt")),
+            "summary": clean(p.get("summary") or "", 400),
+            "source": src.get("name", "arXiv 热门论文"),
+            "category": src["category"],
+            "extra": max(0, 30 - rank * 5)})
+    return items
+
+
+def from_producthunt(src):
+    """Product Hunt 今日產品：官方 Atom feed，免 key。feed 無票數，
+    按發布時間取最新，不冒充排名。"""
+    root = ET.fromstring(fetch("https://www.producthunt.com/feed"))
+    items = []
+    for el in root.iter():
+        if strip_ns(el.tag) != "entry":
+            continue
+        d = {}
+        for child in el:
+            name = strip_ns(child.tag)
+            if name == "link":
+                d["link"] = child.get("href") or (child.text or "").strip()
+            elif name in ("title", "published", "updated", "content", "summary"):
+                d[name] = (child.text or "").strip()
+        if not d.get("title") or not d.get("link"):
+            continue
+        items.append({
+            "title": clean(d["title"], 300), "url": d["link"],
+            "published": parse_date(d.get("published") or d.get("updated")),
+            "summary": clean(d.get("content") or d.get("summary") or ""),
+            "source": src.get("name", "Product Hunt"),
+            "category": src["category"], "extra": 15})
+    items.sort(key=lambda i: -(i.get("published") or 0))
+    return items[:10]
+
+
 FETCHERS = {"rss": from_rss, "hackernews": from_hackernews,
             "github": from_github, "reddit": from_reddit,
             "telegram": from_telegram, "bluesky": from_bluesky,
             "wikipedia": from_wikipedia, "polymarket": from_polymarket,
-            "xtrends": from_xtrends}
+            "xtrends": from_xtrends, "arxiv": from_arxiv,
+            "producthunt": from_producthunt}
 
 # ---------- 打分精选 ----------
 
