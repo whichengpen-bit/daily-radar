@@ -627,65 +627,102 @@ def fmt_time(ts, tz):
 
 def render_html(cfg, picked, now, tz, model_used):
     date_str = now.strftime("%Y 年 %m 月 %d 日")
-    total = sum(len(v) for v in picked.values())
-    sections = []
+    title = cfg.get("title", "每日早报")
     # 免费好康永远置底，不受 config 分类顺序影响
     cats = sorted(cfg["categories"], key=lambda c: c["id"] == "free")
-    for cat in cats:
+    total = sum(len(picked.get(c["id"], [])) for c in cats)
+    sections, index = [], []
+    for no, cat in enumerate(cats, 1):
+        items = picked.get(cat["id"], [])
+        index.append(
+            f'<a href="#s{no}">{html.escape(cat["name"])}'
+            f'<span>{len(items)}</span></a>')
         rows = []
-        for it in picked[cat["id"]]:
+        for it in items:
             summ = f'<p class="sum">{html.escape(it["zh"])}</p>' if it.get("zh") else ""
             disp = it.get("title_zh") or it["title"]
             orig = (f'<p class="orig">原文：{html.escape(it["title"])}</p>'
                     if disp != it["title"] else "")
+            url = html.escape(it["url"], quote=True)
+            meta = html.escape(it["source"]) + (
+                " · " + fmt_time(it.get("published"), tz)
+                if it.get("published") else "")
             rows.append(
-                f'<article class="item"><h3><a href="{html.escape(it["url"], quote=True)}" '
-                f'target="_blank" rel="noopener">{html.escape(disp)}</a></h3>{orig}{summ}'
-                f'<p class="meta">{html.escape(it["source"])}'
-                f'{" · " + fmt_time(it.get("published"), tz) if it.get("published") else ""}</p></article>')
+                f'<article class="entry"><div class="meta">{meta}</div>'
+                f'<div class="body"><h3><a href="{url}" target="_blank" '
+                f'rel="noopener">{html.escape(disp)}</a></h3>{orig}{summ}</div>'
+                f'<a class="go" href="{url}" target="_blank" rel="noopener" '
+                f'aria-label="看原文">↗</a></article>')
         if not rows:
             rows.append('<p class="empty">今天这个主题没有够好的素材，先空着，不灌水。</p>')
         sections.append(
-            f'<section><div class="sec-head"><h2>{html.escape(cat["name"])}</h2>'
+            f'<section id="s{no}"><div class="sec-head">'
+            f'<span class="sec-no">{no:02d}</span>'
+            f'<h2>{html.escape(cat["name"])}</h2>'
             f'<span class="note">{html.escape(cat.get("note", ""))}</span></div>'
             f'{"".join(rows)}</section>')
     links = "".join(
         f'<a href="{html.escape(l["url"], quote=True)}" target="_blank" '
         f'rel="noopener">{html.escape(l["name"])}</a>'
         for l in cfg.get("footer_links", []))
+    links_html = f'<div class="links">{links}</div>' if links else ""
+    ai_note = "，中文标题与摘要由 AI 翻译生成" if model_used else ""
     return f"""<!DOCTYPE html>
 <html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(cfg.get("title", "每日早报"))} · {date_str}</title>
+<title>{html.escape(title)} · {date_str}</title>
 <style>
-:root{{--bg:#f8f7f4;--ink:#1f2937;--muted:#6b7280;--line:#e5e2da;--accent:#c8372d}}
-*{{box-sizing:border-box;margin:0}}
-body{{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Noto Sans TC",sans-serif;line-height:1.6}}
-main{{max-width:680px;margin:0 auto;padding:32px 16px 48px}}
-header{{margin-bottom:32px}}
-h1{{font-size:28px;line-height:1.25}}
-.sub{{color:var(--muted);font-size:15px;margin-top:8px}}
-section{{margin-top:32px}}
-.sec-head{{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:8px}}
-h2{{font-size:20px}} .note{{color:var(--muted);font-size:13px}}
-.item{{padding:16px 0;border-bottom:1px solid var(--line)}}
-.item:last-child{{border-bottom:none}}
-h3{{font-size:17px;line-height:1.45;font-weight:600}}
-h3 a{{color:var(--ink);text-decoration:none}} h3 a:hover{{color:var(--accent)}}
-.sum{{font-size:15px;margin-top:8px}}
-.orig{{color:var(--muted);font-size:13px;margin-top:4px}}
-.meta{{color:var(--muted);font-size:13px;margin-top:8px}}
-.empty{{color:var(--muted);font-size:15px;padding:16px 0}}
-footer{{margin-top:48px;border-top:1px solid var(--line);padding-top:24px;font-size:14px;color:var(--muted)}}
-footer a{{color:var(--accent);text-decoration:none;font-weight:600}}
-.links{{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:16px;font-size:15px}}
-</style></head><body><main>
-<header><h1>{html.escape(cfg.get("title", "每日早报"))}</h1>
-<p class="sub">{date_str} · 更新于 {now.strftime("%H:%M")}（{html.escape(cfg.get("timezone_label", "UTC+8"))}）· 今日精选 {total} 条</p></header>
+*{{box-sizing:border-box}}html{{scroll-behavior:smooth}}
+body{{margin:0;background:#f7f2e7;color:#20241f;font-family:Georgia,"Songti SC","Noto Serif SC",serif}}
+.top{{border-bottom:3px double #20241f;padding:14px 20px;display:flex;justify-content:space-between;gap:12px;font-family:Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase}}
+.wrap{{max-width:1180px;margin:auto;padding:36px 20px 70px;display:grid;grid-template-columns:1fr;gap:28px}}
+@media(min-width:900px){{.wrap{{grid-template-columns:250px 1fr}}.rail{{position:sticky;top:24px;align-self:start}}}}
+.rail,main{{min-width:0}}
+.kicker{{color:#176b4d;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.18em;font-size:12px}}
+h1{{font-size:52px;line-height:1.05;margin:14px 0;font-weight:500;overflow-wrap:anywhere}}
+@media(max-width:600px){{h1{{font-size:40px}}}}
+.lede{{font-size:18px;line-height:1.75;color:#454a42}}
+.lede:first-letter{{font-size:52px;float:left;line-height:.9;padding:4px 8px 0 0;color:#176b4d}}
+.facts{{border-top:1px solid #20241f;border-bottom:1px solid #20241f;padding:14px 0;margin:24px 0;font-family:Arial,sans-serif;font-size:14px;line-height:2}}
+.facts b{{font-size:26px;color:#176b4d}}
+.index{{display:flex;flex-wrap:wrap;gap:8px}}
+.index a{{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #20241f;border-radius:999px;color:#20241f;text-decoration:none;font-family:Arial,sans-serif;font-size:14px}}
+.index a span{{color:#176b4d;font-weight:700}}
+.index a:hover,.index a:focus-visible{{border-color:#176b4d;color:#176b4d}}
+section{{margin-bottom:40px;scroll-margin-top:24px}}
+.sec-head{{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px double #20241f;padding-bottom:10px}}
+.sec-no{{color:#176b4d;font-family:Arial,sans-serif;font-weight:700}}
+h2{{font-size:30px;margin:0;font-weight:500}}
+.note{{color:#6a6f66;font-family:Arial,sans-serif;font-size:13px}}
+.entry{{display:grid;grid-template-columns:1fr 44px;gap:6px 14px;padding:18px 0;border-bottom:1px solid #c9c0ab;align-items:start}}
+@media(min-width:700px){{.entry{{grid-template-columns:170px 1fr 44px;gap:24px}}}}
+.meta{{font-family:Arial,sans-serif;font-size:12px;line-height:1.7;color:#6a6f66;grid-column:1/-1;overflow-wrap:anywhere}}
+@media(min-width:700px){{.meta{{grid-column:auto}}}}
+.body{{min-width:0}}
+h3{{font-size:19px;line-height:1.5;margin:0;font-weight:500;overflow-wrap:anywhere}}
+h3 a{{color:#20241f;text-decoration:none}}h3 a:hover{{color:#176b4d}}
+.sum{{font-size:15px;line-height:1.7;color:#454a42;margin:8px 0 0}}
+.orig{{color:#6a6f66;font-family:Arial,sans-serif;font-size:13px;line-height:1.6;margin:6px 0 0;overflow-wrap:anywhere}}
+.go{{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#176b4d;text-decoration:none;border:1px solid #176b4d;border-radius:50%;font-family:Arial,sans-serif}}
+.go:hover,.go:focus-visible{{background:#176b4d;color:#f7f2e7}}
+.empty{{color:#6a6f66;font-size:15px;line-height:1.7;padding:18px 0;margin:0;border-bottom:1px solid #c9c0ab}}
+footer{{border-top:3px double #20241f;padding-top:16px;color:#5b6057;line-height:1.8}}
+footer a{{color:#176b4d;font-weight:700}}
+.links{{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px}}
+</style></head><body>
+<div class="top"><span>{html.escape(title)} · Daily Briefing</span><span>{date_str}</span></div>
+<div class="wrap"><aside class="rail">
+<div class="kicker">{html.escape(title)} · 自动精选</div>
+<h1>{html.escape(title)}</h1>
+<p class="lede">{date_str} · 更新于 {now.strftime("%H:%M")}（{html.escape(cfg.get("timezone_label", "UTC+8"))}）。来源为配置的公开 RSS 与 API，自动抓取、去重、评分后精选{ai_note}，点标题看原文。</p>
+<div class="facts"><b>{total}</b> 今日精选<br><b>{len(cats)}</b> 个栏目</div>
+<nav class="index" aria-label="栏目索引">{"".join(index)}</nav>
+</aside>
+<main>
 {"".join(sections)}
-<footer>{f'<div class="links">{links}</div>' if links else ""}
-<p>来源为配置的公开 RSS 与 API，自动抓取、去重、评分后精选{"，中文标题与摘要由 AI 翻译生成" if model_used else ""}。点标题看原文。内容只整理新闻，不构成推荐或交易建议。</p>
-</footer></main></body></html>
+<footer>{links_html}
+<p>来源为配置的公开 RSS 与 API，自动抓取、去重、评分后精选{ai_note}。点标题看原文。内容只整理新闻，不构成推荐或交易建议。</p>
+</footer></main></div></body></html>
 """
 
 
