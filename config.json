@@ -43,7 +43,7 @@
       "min_score": 0
     }
   ],
-  "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak",
+  "exclude_pattern": "unlocker|crack|bypass|keygen|free.*proxy|proxy.*free|jailbreak|\\$\\d|%\\s*off|coupon|deal of|free shipping|buy one get",
   "footer_links": [
     {
       "name": "免费AI额度清单",
@@ -278,12 +278,6 @@
       "url": "https://news.google.com/rss",
       "enabled": false,
       "_comment": "2026-12-28 实测回 503、GDELT 回 429，可能被挡，预设关闭。"
-    },
-    {
-      "category": "free",
-      "name": "Slickdeals",
-      "type": "rss",
-      "url": "https://slickdeals.net/newsearch.php?mode=frontpage&searcharea=deals&searchin=first&rss=1"
     },
     {
       "category": "free",
